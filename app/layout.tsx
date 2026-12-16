@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sign in | CTNP People",
-  description: "Sign in to your CTNP People account.",
+  title: "Add an Employee | CTNP People",
+  description: "Create an employee profile for CTNP System.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
