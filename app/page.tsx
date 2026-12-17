@@ -364,7 +364,7 @@ export default function Home() {
           || !parsed.values || typeof parsed.values !== "object" || Array.isArray(parsed.values)
           || parsed.values.employee_code !== parsed.employeeCode
           || Object.values(parsed.values).some((value) => typeof value !== "string" || value.length > 1000)) {
-          try { localStorage.removeItem(draftStorageKey); } catch {}
+          try { localStorage.removeItem(draftStorageKey); } catch { }
           return;
         }
         const draft = parsed as FormDraft;
@@ -372,7 +372,7 @@ export default function Home() {
         setEmployeeCode(draft.employeeCode);
         if (active) await checkEmployeeCode(draft.employeeCode, draft);
       } catch {
-        try { localStorage.removeItem(draftStorageKey); } catch {}
+        try { localStorage.removeItem(draftStorageKey); } catch { }
       } finally {
         if (active) setDraftReady(true);
       }
@@ -384,7 +384,7 @@ export default function Home() {
   useEffect(() => {
     if (!draftReady) return;
     if (submitted || (viewOnly && codeChecked) || (!codeChecked && !pendingDraft.current) || (codeChecked && !values.employee_code)) {
-      try { localStorage.removeItem(draftStorageKey); } catch {}
+      try { localStorage.removeItem(draftStorageKey); } catch { }
       return;
     }
     if (!codeChecked) return;
@@ -667,176 +667,176 @@ export default function Home() {
               {lookupError && <div className="notice" role="alert"><span>!</span><div><strong>Unable to check your code</strong><p>{lookupError}</p></div></div>}
             </form>
           ) : (<>
-          {!viewOnly && <div className="progress-area">
-            <div className="step-track" aria-label={`Step ${activeStep + 1} of ${steps.length}`}>
-              <div className="track-line"><span style={{ width: `${progress}%` }} /></div>
-              {steps.map((item, index) => (
-                <button type="button" className={`track-step${index === activeStep ? " current" : ""}${index < activeStep ? " complete" : ""}`} key={item.title} onClick={() => goToStep(index)} disabled={index > activeStep || saving || submitted} aria-current={index === activeStep ? "step" : undefined}>
-                  <span className="step-dot">{index < activeStep ? "✓" : item.icon}</span>
-                  <span className="step-name">{item.title}</span>
-                </button>
-              ))}
-            </div>
-            <div className="step-count">STEP {String(activeStep + 1).padStart(2, "0")} <span>OF {String(steps.length).padStart(2, "0")}</span></div>
-          </div>}
-
-          <form className={viewOnly ? "employee-view-form" : undefined} aria-busy={saving} onSubmit={(event) => { event.preventDefault(); if (viewOnly) return; if (activeStep < steps.length - 1) { setActiveStep(activeStep + 1); setSubmitted(false); setSubmissionError(""); } else { void finish(); } }}>
-            <div className="form-heading">
-              <div className="heading-icon">{viewOnly ? "✓" : step.icon}</div>
-              <div><h2>{viewOnly ? "Employee profile" : step.title}</h2><p>{viewOnly ? "Saved information · view only" : step.subtitle}</p></div>
-            </div>
-            <div className={`employee-code-context${viewOnly ? " employee-code-context-view" : ""}`}>
-              <div><strong>Employee Code: {values.employee_code}</strong><span className={existingProfile ? undefined : "employee-code-context-empty"}>{viewOnly ? (lookupToken ? "Saved profile loaded. Select Edit profile to make changes." : "Your profile was saved. Check the Employee Code again before editing.") : existingProfile ? "Saved profile loaded. Review and update your information." : "No saved profile found. Complete your information below."}</span></div>
-              <button type="button" disabled={saving} onClick={() => { setEmployeeCode(values.employee_code || ""); setLookupError(""); setShowLookupModal(false); setViewOnly(false); setCodeChecked(false); }}>Change Employee Code</button>
-            </div>
-            {viewOnly && <div className="employee-view-actions"><span><EyeIcon className="employee-view-icon" aria-hidden="true" />View only</span><button type="button" className="next-button" onClick={editProfile}>{lookupToken ? "Edit profile" : "Check code to edit"}</button></div>}
-
-            {activeStep === steps.length - 1 ? (
-              <div className="employee-preview-content">
-                <section className="employee-preview-hero" aria-label="Employee profile preview">
-                  <div className="employee-preview-avatar">{photoPreview ? <img src={photoPreview} alt="Employee profile" /> : (values.first_name?.[0] ?? "E") + (values.last_name?.[0] ?? "")}</div>
-                  <div className="employee-preview-identity">
-                    <span className="employee-preview-kicker">{viewOnly ? "EMPLOYEE PROFILE" : "EMPLOYEE PROFILE PREVIEW"}</span>
-                    <h3>{values.employee_name || "YOUR NAME WILL APPEAR HERE"}</h3>
-                    <div className="employee-preview-meta">
-                      <p><strong>Position:</strong> {previewValue("position_id")}</p>
-                      <p><strong>Department:</strong> {previewValue("Department")}</p>
-                    </div>
-                  </div>
-                  <span className="employee-preview-employeeId"><small>EMPLOYEE CODE</small>{previewValue("employee_code")}</span>
-                </section>
-                {previewSections.map((section) => (
-                  <section className="employee-preview-section" key={section.title}>
-                    <div className="employee-preview-sectionHeading"><h3><section.icon className="employee-preview-sectionIcon" aria-hidden="true" />{section.title}</h3>{!viewOnly && <button type="button" disabled={saving || submitted} onClick={() => goToStep(section.index)}>Edit</button>}</div>
-                    <dl className="employee-preview-grid">
-                      {section.fields.filter((field) => field.name !== "employee_name" && field.name !== "photo").map((field) => (
-                        <div className="employee-preview-item" key={field.name}>
-                          <dt>{field.label}</dt>
-                          <dd>{field.name === "address" ? (values.address || "Not provided") : field.name === "present_address" && values.present_address_same_as_home === "TRUE" ? (values.address || "Same as home address") : previewValue(field.name)}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </section>
+            {!viewOnly && <div className="progress-area">
+              <div className="step-track" aria-label={`Step ${activeStep + 1} of ${steps.length}`}>
+                <div className="track-line"><span style={{ width: `${progress}%` }} /></div>
+                {steps.map((item, index) => (
+                  <button type="button" className={`track-step${index === activeStep ? " current" : ""}${index < activeStep ? " complete" : ""}`} key={item.title} onClick={() => goToStep(index)} disabled={index > activeStep || saving || submitted} aria-current={index === activeStep ? "step" : undefined}>
+                    <span className="step-dot">{index < activeStep ? "✓" : item.icon}</span>
+                    <span className="step-name">{item.title}</span>
+                  </button>
                 ))}
-                {!submitted && !viewOnly && <div className="review-panel">
-                  <div className="review-icon">✓</div>
-                  <div><strong>Review complete?</strong><p>Check your details above, then select Submit. You can edit any section before continuing.</p></div>
-                </div>}
               </div>
-            ) : (
-            <div className="fields-grid">
-              {activeStep === 2 && <section className="field-wide assignment-section" aria-labelledby="assignments-heading">
-                <div className="assignment-heading"><div className="assignment-title-row"><span className="field-label" id="assignments-heading">Accounts and LOBs</span><span className="optional-text">Optional</span></div><span className="field-hint">Choose one or more accounts. LOBs are optional for each account.</span></div>
-                <div className="account-list">{accountOptions.map((account) => {
-                  let assignments: { account_id: string; account_type?: string; lob_ids: string[] }[] = [];
-                  try { assignments = JSON.parse(values.account_lob_assignments || "[]"); } catch {}
-                  const selected = assignments.find((assignment) => assignment.account_id === account.value);
-                  const accountLobs = lobsByAccount[account.value] ?? [];
-                  const setAssignments = (lobIds: string[]) => {
-          const next = assignments.filter((assignment) => assignment.account_id !== account.value);
-                    if (selected || lobIds.length) next.push({ ...selected, account_id: account.value, lob_ids: lobIds });
-                    update("account_lob_assignments", JSON.stringify(next));
-                  };
-                  const setAccountType = (account_type: string) => update("account_lob_assignments", JSON.stringify(assignments.map((assignment) => assignment.account_id === account.value ? { ...assignment, account_type } : assignment)));
-                  return <section className={`account-card${selected ? " account-card-selected" : ""}`} key={account.value}>
-                    <label className="check-row account-check"><input type="checkbox" checked={Boolean(selected)} onChange={(event) => {
-                      if (event.target.checked) update("account_lob_assignments", JSON.stringify([...assignments, { account_id: account.value, lob_ids: [] }]));
-                      else update("account_lob_assignments", JSON.stringify(assignments.filter((assignment) => assignment.account_id !== account.value)));
-                    }} /><span>{account.label}</span></label>
-                    {selected && <div className="lob-list" aria-label={`${account.label} assignment details`}>
-                      <FieldInput field={{ name: `account_type_${account.value}`, label: "Type of account", required: true, options: accountTypeOptions }} value={selected.account_type ?? ""} onChange={setAccountType} />
-                      {accountLobs.length > 1 && <label className="check-row select-all-lobs"><input type="checkbox" checked={accountLobs.every((lob) => selected.lob_ids.includes(lob.value))} onChange={(event) => setAssignments(event.target.checked ? accountLobs.map((lob) => lob.value) : [])} /><span>Select all LOBs</span></label>}
-                      {accountLobs.map((lob) => <label className="check-row" key={lob.value}><input type="checkbox" checked={selected.lob_ids.includes(lob.value)} onChange={(event) => setAssignments(event.target.checked ? [...new Set([...selected.lob_ids, lob.value])] : selected.lob_ids.filter((id) => id !== lob.value))} /><span>{lob.label}</span></label>)}
-                      {accountLobs.length === 0 && <span className="field-hint">No LOBs are currently available for this account.</span>}
-                    </div>}
-                  </section>;
-                })}</div>
-              </section>}
-              {step.fields.flatMap((field) => {
-                if (field.name === "age") return [<label className="field" htmlFor="employee-age" key={field.name}><span className="field-label">{field.label}</span><input id="employee-age" className="calculated-display" type="text" value={ageInYears(values.birthdate ?? "", now)} readOnly /><span className="field-hint">Calculated from your birth date using the company spreadsheet formula.</span></label>];
-                if (field.name === "years_of_service") return [<label className="field" htmlFor="employee-years-of-service" key={field.name}><span className="field-label">{field.label}</span><input id="employee-years-of-service" className="calculated-display" type="text" value={yearsOfService(values.hire_date ?? "", now)} readOnly /><span className="field-hint">Calculated from your hire date using the company spreadsheet formula.</span></label>];
-                let configuredField: Field = field.name === "position_id"
-                  ? { ...field, options: positionOptions }
-                  : field;
-                const savedOption = savedOptions[field.name];
-                if (configuredField.options && savedOption && savedOption.value === values[field.name]
-                  && !configuredField.options.some((option) => option.value === savedOption.value)
-                  && (field.name !== "lob_id" || savedOptions.account_id?.value === values.account_id)) {
-                  configuredField = { ...configuredField, options: [...configuredField.options, savedOption] };
-                }
-                const fieldInput = field.name === "position_id"
-                  ? <PositionCombobox key={field.name} options={configuredField.options ?? []} value={values.position_id ?? ""} onChange={(value) => update("position_id", value)} />
-                  : <FieldInput key={field.name} field={configuredField} value={values[field.name] ?? ""} onChange={(value) => update(field.name, value)} uppercase={field.type !== "url" && !(activeStep === 1 && ["employee_email", "personal_email", "company_email"].includes(field.name))} />;
-                if (activeStep === 1 && field.name === "contact_number") {
-                  const phones = parseAdditionalPhones(values.additional_contact_numbers);
-                  const setPhones = (next: AdditionalPhone[]) => update("additional_contact_numbers", JSON.stringify(next));
-                  return [fieldInput, <section className="field-wide additional-phones" aria-labelledby="additional-phones-heading" key="additional-phones">
-                    <div className="additional-phones-heading"><div><span className="field-label" id="additional-phones-heading">Additional contact numbers</span><span className="field-hint">Optional. Add another number you can be reached on.</span></div><button type="button" className="back-button" disabled={phones.length >= 5} onClick={() => setPhones([...phones, { label: "OTHER", number: "" }])}>+ Add another number</button></div>
-                    {phones.map((phone, index) => <div className="additional-phone-row" key={index}>
-                      <FieldInput field={{ name: `additional_phone_number_${index}`, label: `Additional number ${index + 1}`, type: "tel", required: true, placeholder: "Enter another number" }} value={phone.number} onChange={(number) => setPhones(phones.map((item, itemIndex) => itemIndex === index ? { ...item, number } : item))} />
-                      <button type="button" className="additional-phone-remove" aria-label={`Remove additional number ${index + 1}`} onClick={() => setPhones(phones.filter((_, itemIndex) => itemIndex !== index))}>Remove</button>
-                    </div>)}
-                  </section>];
-                }
-                if (activeStep === 2 && field.name === "position_id" && isOtherPosition) {
-                  return [fieldInput, <FieldInput key="position_other" field={{ name: "position_other", label: "Type your position", required: true, placeholder: "Enter your position" }} value={values.position_other ?? ""} onChange={(value) => update("position_other", value)} />];
-                }
-                if (activeStep === 2 && field.name === "levels" && (values.levels === "JUNIOR LEAD" || values.hire_date_leader)) {
-                  return [fieldInput, <FieldInput key="hire_date_leader" field={{ name: "hire_date_leader", label: "Leadership start date", type: "date", required: values.levels === "JUNIOR LEAD" }} value={values.hire_date_leader ?? ""} onChange={(value) => update("hire_date_leader", value)} />];
-                }
-                return [fieldInput];
-              })}
-              {activeStep === 1 && (
-                <>
-                  <section className="field-wide address-section" aria-labelledby="home-address-heading">
-                    <div className="address-heading">
-                      <span className="field-label" id="home-address-heading">Home address</span>
-                      <span className="field-hint">Optional. Your address will be combined for your employee record.</span>
-                    </div>
-                    {values.address && values.address_edited !== "true" && <div className="employee-saved-address"><strong>Address on file</strong><p>{values.address}</p><span>To replace this address, complete the fields below.</span></div>}
-                    <div className="address-grid">
-                      {addressFields.map((field) => <FieldInput key={field.name} field={field} value={values[field.name] ?? ""} onChange={(value) => update(field.name, value)} />)}
-                    </div>
-                  </section>
-                  <section className="field-wide address-section" aria-labelledby="present-address-heading">
-                    <div className="address-heading">
-                      <span className="field-label" id="present-address-heading">Present address</span>
-                      <span className="field-hint">Optional. Enter where you currently live.</span>
-                    </div>
-                    <label className="check-row address-same-check"><input type="checkbox" checked={values.present_address_same_as_home === "TRUE"} onChange={(event) => update("present_address_same_as_home", event.target.checked ? "true" : "false")} /><span>Present address is the same as home address</span></label>
-                    {values.present_address_same_as_home === "TRUE"
-                      ? <div className="employee-saved-address"><strong>Using home address</strong><p>{values.address || "Enter your home address above."}</p></div>
-                      : <div className="address-grid">{presentAddressFields.map((field) => <FieldInput key={field.name} field={field} value={values[field.name] ?? ""} onChange={(value) => update(field.name, value)} />)}</div>}
-                  </section>
-                  <section className="field-wide address-section emergency-contact-section" aria-labelledby="emergency-contact-heading">
-                    <div className="address-heading"><span className="field-label" id="emergency-contact-heading">Emergency contact</span><span className="field-hint">Optional. Add someone we can contact in an emergency.</span></div>
-                    <div className="address-grid">{emergencyContactFields.map((field) => <FieldInput key={field.name} field={field} value={values[field.name] ?? ""} onChange={(value) => update(field.name, value)} />)}</div>
-                  </section>
-                  <section className="field field-wide photo-field" aria-labelledby="photo-upload-heading">
-                    <span className="field-label" id="photo-upload-heading">Upload photo <span className="optional-text">(optional)</span></span>
-                    <div className="photo-upload-row">
-                      {photoPreview && <img className="photo-thumb" src={photoPreview} alt="Selected employee photo" />}
-                      <div className="photo-upload-copy">
-                        <label className="upload-button" htmlFor="employee-photo-upload">{photoPreview ? "Change photo" : "Choose photo"}</label>
-                        <span className="field-hint">JPG, PNG, or WEBP, up to 5 MB. You can adjust the crop before using it.</span>
-                        {photoFile && <span className="photo-filename">{photoFile.name}</span>}
-                      </div>
-                      <input id="employee-photo-upload" className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { choosePhoto(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} />
-                    </div>
-                  </section>
-                </>
-              )}
-            </div>
-            )}
-            {submissionError && <div className="notice" role="alert"><span>!</span><div><strong>Submission could not be completed</strong><p>{submissionError}</p></div></div>}
-            {!viewOnly && <div className="form-footer">
-              <span className="save-note"><span className="save-icon">▣</span> Draft saved in this browser</span>
-              <div className="actions">
-                {activeStep > 0 && !submitted && <button type="button" className="back-button" disabled={saving} onClick={() => goToStep(activeStep - 1)}>← <span>Back</span></button>}
-                <button className="next-button" type="submit" disabled={saving || submitted}>{submitted ? "Saved" : saving ? "Saving…" : activeStep === steps.length - 1 ? existingProfile ? "Save changes" : "Submit" : "Continue"}{!saving && !submitted && <span>→</span>}</button>
-              </div>
+              <div className="step-count">STEP {String(activeStep + 1).padStart(2, "0")} <span>OF {String(steps.length).padStart(2, "0")}</span></div>
             </div>}
-          </form>
+
+            <form className={viewOnly ? "employee-view-form" : undefined} aria-busy={saving} onSubmit={(event) => { event.preventDefault(); if (viewOnly) return; if (activeStep < steps.length - 1) { setActiveStep(activeStep + 1); setSubmitted(false); setSubmissionError(""); } else { void finish(); } }}>
+              <div className="form-heading">
+                <div className="heading-icon">{viewOnly ? "✓" : step.icon}</div>
+                <div><h2>{viewOnly ? "Employee profile" : step.title}</h2><p>{viewOnly ? "Saved information · view only" : step.subtitle}</p></div>
+              </div>
+              <div className={`employee-code-context${viewOnly ? " employee-code-context-view" : ""}`}>
+                <div><strong>Employee Code: {values.employee_code}</strong><span className={existingProfile ? undefined : "employee-code-context-empty"}>{viewOnly ? (lookupToken ? "Saved profile loaded. Select Edit profile to make changes." : "Your profile was saved. Check the Employee Code again before editing.") : existingProfile ? "Saved profile loaded. Review and update your information." : "No saved profile found. Complete your information below."}</span></div>
+                <button type="button" disabled={saving} onClick={() => { setEmployeeCode(values.employee_code || ""); setLookupError(""); setShowLookupModal(false); setViewOnly(false); setCodeChecked(false); }}>Change Employee Code</button>
+              </div>
+              {viewOnly && <div className="employee-view-actions"><span><EyeIcon className="employee-view-icon" aria-hidden="true" />View only</span><button type="button" className="next-button" onClick={editProfile}>{lookupToken ? "Edit profile" : "Check code to edit"}</button></div>}
+
+              {activeStep === steps.length - 1 ? (
+                <div className="employee-preview-content">
+                  <section className="employee-preview-hero" aria-label="Employee profile preview">
+                    <div className="employee-preview-avatar">{photoPreview ? <img src={photoPreview} alt="Employee profile" /> : (values.first_name?.[0] ?? "E") + (values.last_name?.[0] ?? "")}</div>
+                    <div className="employee-preview-identity">
+                      <span className="employee-preview-kicker">{viewOnly ? "EMPLOYEE PROFILE" : "EMPLOYEE PROFILE PREVIEW"}</span>
+                      <h3>{values.employee_name || "YOUR NAME WILL APPEAR HERE"}</h3>
+                      <div className="employee-preview-meta">
+                        <p><strong>Position:</strong> {previewValue("position_id")}</p>
+                        <p><strong>Department:</strong> {previewValue("Department")}</p>
+                      </div>
+                    </div>
+                    <span className="employee-preview-employeeId"><small>EMPLOYEE CODE</small>{previewValue("employee_code")}</span>
+                  </section>
+                  {previewSections.map((section) => (
+                    <section className="employee-preview-section" key={section.title}>
+                      <div className="employee-preview-sectionHeading"><h3><section.icon className="employee-preview-sectionIcon" aria-hidden="true" />{section.title}</h3>{!viewOnly && <button type="button" disabled={saving || submitted} onClick={() => goToStep(section.index)}>Edit</button>}</div>
+                      <dl className="employee-preview-grid">
+                        {section.fields.filter((field) => field.name !== "employee_name" && field.name !== "photo").map((field) => (
+                          <div className="employee-preview-item" key={field.name}>
+                            <dt>{field.label}</dt>
+                            <dd>{field.name === "address" ? (values.address || "Not provided") : field.name === "present_address" && values.present_address_same_as_home === "TRUE" ? (values.address || "Same as home address") : previewValue(field.name)}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </section>
+                  ))}
+                  {!submitted && !viewOnly && <div className="review-panel">
+                    <div className="review-icon">✓</div>
+                    <div><strong>Review complete?</strong><p>Check your details above, then select Submit. You can edit any section before continuing.</p></div>
+                  </div>}
+                </div>
+              ) : (
+                <div className="fields-grid">
+                  {activeStep === 2 && <section className="field-wide assignment-section" aria-labelledby="assignments-heading">
+                    <div className="assignment-heading"><div className="assignment-title-row"><span className="field-label" id="assignments-heading">Accounts and LOBs</span><span className="optional-text">Optional</span></div><span className="field-hint">Choose one or more accounts. LOBs are optional for each account.</span></div>
+                    <div className="account-list">{accountOptions.map((account) => {
+                      let assignments: { account_id: string; account_type?: string; lob_ids: string[] }[] = [];
+                      try { assignments = JSON.parse(values.account_lob_assignments || "[]"); } catch { }
+                      const selected = assignments.find((assignment) => assignment.account_id === account.value);
+                      const accountLobs = lobsByAccount[account.value] ?? [];
+                      const setAssignments = (lobIds: string[]) => {
+                        const next = assignments.filter((assignment) => assignment.account_id !== account.value);
+                        if (selected || lobIds.length) next.push({ ...selected, account_id: account.value, lob_ids: lobIds });
+                        update("account_lob_assignments", JSON.stringify(next));
+                      };
+                      const setAccountType = (account_type: string) => update("account_lob_assignments", JSON.stringify(assignments.map((assignment) => assignment.account_id === account.value ? { ...assignment, account_type } : assignment)));
+                      return <section className={`account-card${selected ? " account-card-selected" : ""}`} key={account.value}>
+                        <label className="check-row account-check"><input type="checkbox" checked={Boolean(selected)} onChange={(event) => {
+                          if (event.target.checked) update("account_lob_assignments", JSON.stringify([...assignments, { account_id: account.value, lob_ids: [] }]));
+                          else update("account_lob_assignments", JSON.stringify(assignments.filter((assignment) => assignment.account_id !== account.value)));
+                        }} /><span>{account.label}</span></label>
+                        {selected && <div className="lob-list" aria-label={`${account.label} assignment details`}>
+                          <FieldInput field={{ name: `account_type_${account.value}`, label: "Type of account", required: true, options: accountTypeOptions }} value={selected.account_type ?? ""} onChange={setAccountType} />
+                          {accountLobs.length > 1 && <label className="check-row select-all-lobs"><input type="checkbox" checked={accountLobs.every((lob) => selected.lob_ids.includes(lob.value))} onChange={(event) => setAssignments(event.target.checked ? accountLobs.map((lob) => lob.value) : [])} /><span>Select all LOBs</span></label>}
+                          {accountLobs.map((lob) => <label className="check-row" key={lob.value}><input type="checkbox" checked={selected.lob_ids.includes(lob.value)} onChange={(event) => setAssignments(event.target.checked ? [...new Set([...selected.lob_ids, lob.value])] : selected.lob_ids.filter((id) => id !== lob.value))} /><span>{lob.label}</span></label>)}
+                          {accountLobs.length === 0 && <span className="field-hint">No LOBs are currently available for this account.</span>}
+                        </div>}
+                      </section>;
+                    })}</div>
+                  </section>}
+                  {step.fields.flatMap((field) => {
+                    if (field.name === "age") return [<label className="field" htmlFor="employee-age" key={field.name}><span className="field-label">{field.label}</span><input id="employee-age" className="calculated-display" type="text" value={ageInYears(values.birthdate ?? "", now)} readOnly /><span className="field-hint">Calculated from your birth date using the company spreadsheet formula.</span></label>];
+                    if (field.name === "years_of_service") return [<label className="field" htmlFor="employee-years-of-service" key={field.name}><span className="field-label">{field.label}</span><input id="employee-years-of-service" className="calculated-display" type="text" value={yearsOfService(values.hire_date ?? "", now)} readOnly /><span className="field-hint">Calculated from your hire date using the company spreadsheet formula.</span></label>];
+                    let configuredField: Field = field.name === "position_id"
+                      ? { ...field, options: positionOptions }
+                      : field;
+                    const savedOption = savedOptions[field.name];
+                    if (configuredField.options && savedOption && savedOption.value === values[field.name]
+                      && !configuredField.options.some((option) => option.value === savedOption.value)
+                      && (field.name !== "lob_id" || savedOptions.account_id?.value === values.account_id)) {
+                      configuredField = { ...configuredField, options: [...configuredField.options, savedOption] };
+                    }
+                    const fieldInput = field.name === "position_id"
+                      ? <PositionCombobox key={field.name} options={configuredField.options ?? []} value={values.position_id ?? ""} onChange={(value) => update("position_id", value)} />
+                      : <FieldInput key={field.name} field={configuredField} value={values[field.name] ?? ""} onChange={(value) => update(field.name, value)} uppercase={field.type !== "url" && !(activeStep === 1 && ["employee_email", "personal_email", "company_email"].includes(field.name))} />;
+                    if (activeStep === 1 && field.name === "contact_number") {
+                      const phones = parseAdditionalPhones(values.additional_contact_numbers);
+                      const setPhones = (next: AdditionalPhone[]) => update("additional_contact_numbers", JSON.stringify(next));
+                      return [fieldInput, <section className="field-wide additional-phones" aria-labelledby="additional-phones-heading" key="additional-phones">
+                        <div className="additional-phones-heading"><div><span className="field-label" id="additional-phones-heading">Additional contact numbers</span><span className="field-hint">Optional. Add another number you can be reached on.</span></div><button type="button" className="back-button" disabled={phones.length >= 5} onClick={() => setPhones([...phones, { label: "OTHER", number: "" }])}>+ Add another number</button></div>
+                        {phones.map((phone, index) => <div className="additional-phone-row" key={index}>
+                          <FieldInput field={{ name: `additional_phone_number_${index}`, label: `Additional number ${index + 1}`, type: "tel", required: true, placeholder: "Enter another number" }} value={phone.number} onChange={(number) => setPhones(phones.map((item, itemIndex) => itemIndex === index ? { ...item, number } : item))} />
+                          <button type="button" className="additional-phone-remove" aria-label={`Remove additional number ${index + 1}`} onClick={() => setPhones(phones.filter((_, itemIndex) => itemIndex !== index))}>Remove</button>
+                        </div>)}
+                      </section>];
+                    }
+                    if (activeStep === 2 && field.name === "position_id" && isOtherPosition) {
+                      return [fieldInput, <FieldInput key="position_other" field={{ name: "position_other", label: "Type your position", required: true, placeholder: "Enter your position" }} value={values.position_other ?? ""} onChange={(value) => update("position_other", value)} />];
+                    }
+                    if (activeStep === 2 && field.name === "levels" && (values.levels === "JUNIOR LEAD" || values.hire_date_leader)) {
+                      return [fieldInput, <FieldInput key="hire_date_leader" field={{ name: "hire_date_leader", label: "Leadership start date", type: "date", required: values.levels === "JUNIOR LEAD" }} value={values.hire_date_leader ?? ""} onChange={(value) => update("hire_date_leader", value)} />];
+                    }
+                    return [fieldInput];
+                  })}
+                  {activeStep === 1 && (
+                    <>
+                      <section className="field-wide address-section" aria-labelledby="home-address-heading">
+                        <div className="address-heading">
+                          <span className="field-label" id="home-address-heading">Home address</span>
+                          <span className="field-hint">Optional. Your address will be combined for your employee record.</span>
+                        </div>
+                        {values.address && values.address_edited !== "true" && <div className="employee-saved-address"><strong>Address on file</strong><p>{values.address}</p><span>To replace this address, complete the fields below.</span></div>}
+                        <div className="address-grid">
+                          {addressFields.map((field) => <FieldInput key={field.name} field={field} value={values[field.name] ?? ""} onChange={(value) => update(field.name, value)} />)}
+                        </div>
+                      </section>
+                      <section className="field-wide address-section" aria-labelledby="present-address-heading">
+                        <div className="address-heading">
+                          <span className="field-label" id="present-address-heading">Present address</span>
+                          <span className="field-hint">Optional. Enter where you currently live.</span>
+                        </div>
+                        <label className="check-row address-same-check"><input type="checkbox" checked={values.present_address_same_as_home === "TRUE"} onChange={(event) => update("present_address_same_as_home", event.target.checked ? "true" : "false")} /><span>Present address is the same as home address</span></label>
+                        {values.present_address_same_as_home === "TRUE"
+                          ? <div className="employee-saved-address"><strong>Using home address</strong><p>{values.address || "Enter your home address above."}</p></div>
+                          : <div className="address-grid">{presentAddressFields.map((field) => <FieldInput key={field.name} field={field} value={values[field.name] ?? ""} onChange={(value) => update(field.name, value)} />)}</div>}
+                      </section>
+                      <section className="field-wide address-section emergency-contact-section" aria-labelledby="emergency-contact-heading">
+                        <div className="address-heading"><span className="field-label" id="emergency-contact-heading">Emergency contact</span><span className="field-hint">Optional. Add someone we can contact in an emergency.</span></div>
+                        <div className="address-grid">{emergencyContactFields.map((field) => <FieldInput key={field.name} field={field} value={values[field.name] ?? ""} onChange={(value) => update(field.name, value)} />)}</div>
+                      </section>
+                      <section className="field field-wide photo-field" aria-labelledby="photo-upload-heading">
+                        <span className="field-label" id="photo-upload-heading">Upload photo <span className="optional-text">(optional)</span></span>
+                        <div className="photo-upload-row">
+                          {photoPreview && <img className="photo-thumb" src={photoPreview} alt="Selected employee photo" />}
+                          <div className="photo-upload-copy">
+                            <label className="upload-button" htmlFor="employee-photo-upload">{photoPreview ? "Change photo" : "Choose photo"}</label>
+                            <span className="field-hint">JPG, PNG, or WEBP, up to 5 MB. You can adjust the crop before using it.</span>
+                            {photoFile && <span className="photo-filename">{photoFile.name}</span>}
+                          </div>
+                          <input id="employee-photo-upload" className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { choosePhoto(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} />
+                        </div>
+                      </section>
+                    </>
+                  )}
+                </div>
+              )}
+              {submissionError && <div className="notice" role="alert"><span>!</span><div><strong>Submission could not be completed</strong><p>{submissionError}</p></div></div>}
+              {!viewOnly && <div className="form-footer">
+                <span className="save-note"><span className="save-icon">▣</span> Draft saved in this browser</span>
+                <div className="actions">
+                  {activeStep > 0 && !submitted && <button type="button" className="back-button" disabled={saving} onClick={() => goToStep(activeStep - 1)}>← <span>Back</span></button>}
+                  <button className="next-button" type="submit" disabled={saving || submitted}>{submitted ? "Saved" : saving ? "Saving…" : activeStep === steps.length - 1 ? existingProfile ? "Save changes" : "Submit" : "Continue"}{!saving && !submitted && <span>→</span>}</button>
+                </div>
+              </div>}
+            </form>
           </>)}
         </section>
         <footer className="page-footer"><span>CTNP SYSTEM</span><span>EMPLOYEE PROFILE</span></footer>
