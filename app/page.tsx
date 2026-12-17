@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BriefcaseIcon, EyeIcon, IdentificationIcon, PhoneIcon, UserIcon } from "@heroicons/react/24/outline";
 import "./preview.css";
@@ -352,36 +352,6 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    const restoreDraft = async () => {
-      try {
-        const saved = localStorage.getItem(draftStorageKey);
-        if (!saved) return;
-        const parsed = JSON.parse(saved) as Partial<FormDraft>;
-        if (parsed.version !== 1 || typeof parsed.employeeCode !== "string" || parsed.employeeCode.length > 100
-          || typeof parsed.existingProfile !== "boolean" || !Number.isInteger(parsed.activeStep)
-          || (parsed.activeStep as number) < 0 || (parsed.activeStep as number) >= steps.length
-          || !parsed.values || typeof parsed.values !== "object" || Array.isArray(parsed.values)
-          || parsed.values.employee_code !== parsed.employeeCode
-          || Object.values(parsed.values).some((value) => typeof value !== "string" || value.length > 1000)) {
-          try { localStorage.removeItem(draftStorageKey); } catch { }
-          return;
-        }
-        const draft = parsed as FormDraft;
-        pendingDraft.current = draft;
-        setEmployeeCode(draft.employeeCode);
-        if (active) await checkEmployeeCode(draft.employeeCode, draft);
-      } catch {
-        try { localStorage.removeItem(draftStorageKey); } catch { }
-      } finally {
-        if (active) setDraftReady(true);
-      }
-    };
-    void restoreDraft();
-    return () => { active = false; };
-  }, []);
-
-  useEffect(() => {
     if (!draftReady) return;
     if (submitted || (viewOnly && codeChecked) || (!codeChecked && !pendingDraft.current) || (codeChecked && !values.employee_code)) {
       try { localStorage.removeItem(draftStorageKey); } catch { }
@@ -414,19 +384,45 @@ export default function Home() {
     ?? (savedOptions.position_id?.value === values.position_id ? savedOptions.position_id : undefined);
   const isOtherPosition = selectedPosition?.label.trim().toUpperCase() === "OTHER";
 
-  async function checkEmployeeCode(codeToCheck = employeeCode, restoredDraft?: FormDraft) {
+  function clearUnavailableProfile() {
+    pendingDraft.current = null;
+    closeLookupModal();
+    setShowSuccessModal(false);
+    setSubmitted(false);
+    setExistingProfile(false);
+    setValues({});
+    setSavedOptions({});
+    setDetectedAssignments([]);
+    setPhotoFile(null);
+    if (photoPreview.startsWith("blob:")) URL.revokeObjectURL(photoPreview);
+    setPhotoPreview("");
+    cancelPhoto();
+    setLookupError("This saved profile is no longer available. Check your Employee Code again.");
+  }
+
+  async function checkEmployeeCode(codeToCheck = employeeCode, restoredDraft?: FormDraft, signal?: AbortSignal) {
     if (checkingCode.current) return;
     const draftToRestore = restoredDraft ?? pendingDraft.current;
-    checkingCode.current = true;
-    setLookupLoading(true);
-    setLookupError("");
+    if (!signal) {
+      checkingCode.current = true;
+      setLookupLoading(true);
+      setLookupError("");
+    }
     try {
       const response = await fetch("/api/employees/lookup", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ employeeCode: codeToCheck.trim().toUpperCase() }),
+        signal, cache: "no-store",
+        body: JSON.stringify({ employeeCode: codeToCheck.trim().toUpperCase(), lookupToken: signal ? lookupToken : undefined }),
       });
       const result = await response.json().catch(() => null);
-      if (!result || !response.ok) throw new Error(result?.error || "Your Employee Code could not be checked. Please try again.");
+      if (signal?.aborted || (signal && submitting.current)) return;
+      if (!result || !response.ok || typeof result.found !== "boolean") throw new Error(result?.error || "Your Employee Code could not be checked. Please try again.");
+      if (!result.found && (signal || draftToRestore?.existingProfile)) {
+        clearUnavailableProfile();
+        return;
+      }
+      // While editing, only check that the original record still exists.
+      if (signal && !viewOnly) return;
       const loadedValues = result.found ? result.values : { employee_code: result.employeeCode };
       const restoredValues = draftToRestore ? { ...loadedValues, ...draftToRestore.values } : loadedValues;
       if (restoredValues.account_lob_assignments) {
@@ -436,7 +432,7 @@ export default function Home() {
       setExistingProfile(Boolean(result.found));
       const savedAssignments = Array.isArray(result.assignments) ? result.assignments as AccountAssignmentSummary[] : [];
       setDetectedAssignments(savedAssignments);
-      setShowLookupModal(!draftToRestore);
+      if (!signal) setShowLookupModal(!draftToRestore);
       setLookupToken(result.lookupToken || "");
       setSavedOptions(result.options || {});
       if (Array.isArray(result.assignments)) {
@@ -462,6 +458,7 @@ export default function Home() {
       if (photoPreview.startsWith("blob:")) URL.revokeObjectURL(photoPreview);
       setPhotoPreview(result.found ? result.values.avatar_url || "" : "");
       cancelPhoto();
+      if (signal) return;
       setActiveStep(draftToRestore?.activeStep ?? (result.found ? steps.length - 1 : 0));
       setViewOnly(Boolean(result.found && !draftToRestore));
       pendingDraft.current = null;
@@ -469,12 +466,75 @@ export default function Home() {
       setSubmissionError("");
       setCodeChecked(true);
     } catch (error) {
+      if (signal) return; // Retry transient failures on the next refresh.
       setLookupError(error instanceof TypeError ? "Unable to connect. Please try again." : error instanceof Error ? error.message : "Your Employee Code could not be checked. Please try again.");
     } finally {
-      checkingCode.current = false;
-      setLookupLoading(false);
+      if (!signal) {
+        checkingCode.current = false;
+        setLookupLoading(false);
+      }
     }
   }
+
+  const restoreProfile = useEffectEvent((draft: FormDraft) => checkEmployeeCode(draft.employeeCode, draft));
+
+  useEffect(() => {
+    let active = true;
+    const restoreDraft = async () => {
+      try {
+        const saved = localStorage.getItem(draftStorageKey);
+        if (!saved) return;
+        const parsed = JSON.parse(saved) as Partial<FormDraft>;
+        if (parsed.version !== 1 || typeof parsed.employeeCode !== "string" || parsed.employeeCode.length > 100
+          || typeof parsed.existingProfile !== "boolean" || !Number.isInteger(parsed.activeStep)
+          || (parsed.activeStep as number) < 0 || (parsed.activeStep as number) >= steps.length
+          || !parsed.values || typeof parsed.values !== "object" || Array.isArray(parsed.values)
+          || parsed.values.employee_code !== parsed.employeeCode
+          || Object.values(parsed.values).some((value) => typeof value !== "string" || value.length > 1000)) {
+          try { localStorage.removeItem(draftStorageKey); } catch { }
+          return;
+        }
+        const draft = parsed as FormDraft;
+        pendingDraft.current = draft;
+        setEmployeeCode(draft.employeeCode);
+        if (active) await restoreProfile(draft);
+      } catch {
+        try { localStorage.removeItem(draftStorageKey); } catch { }
+      } finally {
+        if (active) setDraftReady(true);
+      }
+    };
+    void restoreDraft();
+    return () => { active = false; };
+  }, []);
+
+  const syncProfile = useEffectEvent(async (signal: AbortSignal) => {
+    await checkEmployeeCode(values.employee_code, undefined, signal);
+  });
+
+  useEffect(() => {
+    if (!codeChecked || !existingProfile || !lookupToken || saving) return;
+    const controller = new AbortController();
+    let busy = false;
+    async function refresh() {
+      if (busy || document.hidden) return;
+      busy = true;
+      try {
+        await syncProfile(AbortSignal.any([controller.signal, AbortSignal.timeout(12_000)]));
+      } finally {
+        busy = false;
+      }
+    }
+    const timer = window.setInterval(refresh, 15_000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [codeChecked, existingProfile, lookupToken, saving, viewOnly]);
 
   function previewValue(name: string) {
     if (name === "photo") return photoFile?.name ?? "Not provided";

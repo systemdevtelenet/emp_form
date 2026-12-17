@@ -6,11 +6,11 @@ import { hasSameOrigin } from "@/lib/http/origin";
 export async function POST(request: Request) {
   const headers = { "Cache-Control": "no-store" };
   if (!hasSameOrigin(request)) return Response.json({ error: "Please use the employee form page." }, { status: 403, headers });
-  let code: unknown;
-  try { code = (await request.json()).employeeCode; }
+  let body;
+  try { body = await request.json(); }
   catch { return Response.json({ error: "Please enter your Employee Code." }, { status: 400, headers }); }
   try {
-    return Response.json(await lookupEmployeeInformation(code), { headers });
+    return Response.json(await lookupEmployeeInformation(body?.employeeCode, body?.lookupToken), { headers });
   } catch (error) {
     if (error instanceof EmployeeValidationError) return Response.json({ error: error.message }, { status: 400, headers });
     if (error instanceof EmployeeSaveError) return Response.json({ error: error.message }, { status: error.status, headers });

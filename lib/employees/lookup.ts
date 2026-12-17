@@ -41,8 +41,9 @@ export function verifyLookupToken(token: string, employeeCode: string) {
   }
 }
 
-export async function lookupEmployeeInformation(input: unknown) {
+export async function lookupEmployeeInformation(input: unknown, lookupToken?: string) {
   const employeeCode = normalizeEmployeeCode(input);
+  const expectedId = lookupToken ? verifyLookupToken(lookupToken, employeeCode) : null;
   let supabase;
   try { supabase = createSupabaseServerClient(); }
   catch (error) {
@@ -55,7 +56,7 @@ export async function lookupEmployeeInformation(input: unknown) {
     console.error("Employee lookup failed", { code: error.code });
     throw new EmployeeSaveError("Your profile could not be checked. Please try again.");
   }
-  if (!data) return { found: false, employeeCode };
+  if (!data || (expectedId && String(data.employeeId) !== expectedId)) return { found: false, employeeCode };
   const [phoneResult, emergencyResult] = await Promise.all([
     supabase.from("employee_phone_numbers").select("label, phone_number").eq("employee_id", data.employeeId).order("sort_order"),
     supabase.from("employees").select("emergency_contact_additional_number").eq("id", data.employeeId).single(),
